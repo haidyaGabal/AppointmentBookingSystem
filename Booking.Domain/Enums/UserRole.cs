@@ -6,7 +6,5 @@ using System.Threading.Tasks;
 
 namespace Booking.Domain.Enums
 {
-    internal class UserRole
-    {
-    }
+    public enum UserRole { Customer = 1, Provider = 2, Admin = 3 }
 }
