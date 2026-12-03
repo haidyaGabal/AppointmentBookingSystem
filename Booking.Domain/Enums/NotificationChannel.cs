@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 
 namespace Booking.Domain.Enums
 {
-    internal class NotificationChannel
-    {
-    }
+    
+    public enum NotificationChannel { Email = 1, Sms = 2, Push = 3 }
 }

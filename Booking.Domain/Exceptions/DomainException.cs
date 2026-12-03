@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Booking.Domain.Exceptions
 {
-    internal class DomainException
+    public class DomainException
     {
     }
 }
