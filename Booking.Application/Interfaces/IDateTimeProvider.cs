@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Booking.Domain.Exceptions
+namespace Booking.Application.Interfaces;
+
+public interface IDateTimeProvider
 {
-    public class DomainException
-    {
-    }
+    DateTime UtcNow { get; }
 }
