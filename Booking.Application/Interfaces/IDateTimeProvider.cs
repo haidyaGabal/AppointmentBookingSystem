@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Booking.Application.Interfaces
+namespace Booking.Application.Interfaces;
+
+public interface IDateTimeProvider
 {
-    internal interface IDateTimeProvider
-    {
-    }
+    DateTime UtcNow { get; }
 }
