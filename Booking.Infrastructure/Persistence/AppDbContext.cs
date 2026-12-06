@@ -1,4 +1,5 @@
-﻿using Booking.Domain.Entities;
+﻿using Booking.Domain.Common;
+using Booking.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using ServiceProvider = Booking.Domain.Entities.ServiceProvider;
 
@@ -16,5 +17,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        // Ids are generated in code (BaseEntity), never by the database
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(e => typeof(BaseEntity).IsAssignableFrom(e.ClrType)))
+        {
+            modelBuilder.Entity(entityType.ClrType)
+                .Property(nameof(BaseEntity.Id))
+                .ValueGeneratedNever();
+        }
     }
 }
