@@ -248,4 +248,33 @@ public class AppointmentIntegrationTests(DatabaseFixture fixture) : IClassFixtur
             Assert.Equal(2, saved.History.Count);
         }
     }
+
+    [Fact]
+    public async Task Book_OnlyOneSucceeds_WhenManyRequestsBookTheSameSlotAtOnce()
+    {
+        var (providerId, customerId) = await SeedAsync();
+
+        async Task<Exception?> TryBookAsync()
+        {
+            try
+            {
+                await using var db = fixture.CreateContext();
+                await CreateService(db).BookAppointmentAsync(
+                    new BookAppointmentRequest(providerId, customerId, At(10), At(11), "Race"));
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return ex;
+            }
+        }
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => Task.Run(TryBookAsync)));
+
+        Assert.Equal(1, results.Count(r => r is null));
+        Assert.Equal(4, results.Count(r => r is BookingOverlapException));
+
+        await using var check = fixture.CreateContext();
+        Assert.Equal(1, await check.Appointments.CountAsync(a => a.ProviderId == providerId));
+    }
 }

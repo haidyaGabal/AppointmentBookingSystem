@@ -10,5 +10,12 @@ public interface IUnitOfWork
 {
     IAppointmentRepository Appointments { get; }
     IProviderRepository Providers { get; }
+
+    /// <summary>
+    /// Starts a transaction and locks this provider's calendar until SaveChangesAsync (commit)
+    /// or until the scope ends without saving (rollback).
+    /// </summary>
+    Task LockProviderAsync(Guid providerId, CancellationToken ct = default);
+
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }

@@ -13,7 +13,7 @@ public class AppointmentService(IUnitOfWork uow, IDateTimeProvider clock) : IApp
     public async Task<Guid> BookAppointmentAsync(BookAppointmentRequest request, CancellationToken ct = default)
     {
         ValidateTimeRange(request.StartAt, request.EndAt);
-
+        await uow.LockProviderAsync(request.ProviderId, ct);
         var provider = await uow.Providers.GetWithSchedulesAsync(request.ProviderId, ct)
             ?? throw new NotFoundException("Provider not found.");
 
@@ -71,7 +71,7 @@ public class AppointmentService(IUnitOfWork uow, IDateTimeProvider clock) : IApp
                 $"Cannot reschedule an appointment with status {appointment.Status}.");
 
         ValidateTimeRange(request.NewStartAt, request.NewEndAt);
-
+        await uow.LockProviderAsync(appointment.ProviderId, ct);
         var provider = await uow.Providers.GetWithSchedulesAsync(appointment.ProviderId, ct)
             ?? throw new NotFoundException("Provider not found.");
 
