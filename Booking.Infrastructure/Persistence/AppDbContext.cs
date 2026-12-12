@@ -1,4 +1,5 @@
-﻿using Booking.Domain.Common;
+﻿using Booking.Application.DTOs;
+using Booking.Domain.Common;
 using Booking.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using ServiceProvider = Booking.Domain.Entities.ServiceProvider;
@@ -13,6 +14,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<AppointmentHistory> AppointmentHistories => Set<AppointmentHistory>();
     public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
+
+    // Read model: backed by the SQL view vw_AppointmentDetails
+    public DbSet<AppointmentDetailsDto> AppointmentDetails => Set<AppointmentDetailsDto>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

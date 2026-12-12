@@ -16,6 +16,8 @@ public static class DependencyInjection
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
         services.AddScoped<IProviderRepository, ProviderRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IAppointmentQueries, AppointmentQueries>();
+        services.AddScoped<IAppointmentMaintenance, AppointmentMaintenance>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
 
         return services;

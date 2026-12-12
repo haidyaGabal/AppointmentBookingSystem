@@ -11,28 +11,7 @@ using ServiceProvider = Booking.Domain.Entities.ServiceProvider;
 
 namespace Booking.IntegrationTests;
 
-// Creates the test database once, using the real migrations
-public class DatabaseFixture : IDisposable
-{
-    private const string ConnectionString =
-        "Server=(localdb)\\MSSQLLocalDB;Database=AppointmentBookingTestDb;Trusted_Connection=True;TrustServerCertificate=True";
 
-    public DatabaseFixture()
-    {
-        using var db = CreateContext();
-        db.Database.EnsureDeleted();
-        db.Database.Migrate();
-    }
-
-    public AppDbContext CreateContext() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(ConnectionString).Options);
-
-    public void Dispose()
-    {
-        using var db = CreateContext();
-        db.Database.EnsureDeleted();
-    }
-}
 
 public class AppointmentIntegrationTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
 {
