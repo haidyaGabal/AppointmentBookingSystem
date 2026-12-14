@@ -173,6 +173,15 @@ If you do not use LocalDB, change `ConnectionStrings:DefaultConnection` in `Book
 In the Development environment the API applies the migrations and adds demo data automatically. Open the address shown in the console followed by `/scalar` (for example `http://localhost:5279/scalar`).
 
 
+### Run with Docker
+
+```bash
+copy .env.example .env      # then edit .env and set your own SA_PASSWORD
+docker compose up --build
+```
+
+Open `http://localhost:8080/scalar`. The compose file starts SQL Server and the API; migrations and demo data are applied automatically.
+
 
 \### Try it
 
