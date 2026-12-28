@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/.vs/
+.git
+.gitignore
+.env
+**/Dockerfile*
+docker-compose*.yml
+Booking.UnitTests/
+Booking.IntegrationTests/

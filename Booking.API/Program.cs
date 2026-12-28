@@ -15,6 +15,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("DefaultConnection")!);
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddHostedService<Booking.API.Workers.CompleteExpiredAppointmentsWorker>();
 
 var app = builder.Build();
 
@@ -24,12 +25,19 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+}
 
-    // Development only: apply migrations and add demo data
+// Both settings are false unless turned on in configuration
+var migrateOnStartup = app.Configuration.GetValue<bool>("Database:MigrateOnStartup");
+var seedDemoData = app.Configuration.GetValue<bool>("Database:SeedDemoData");
+
+if (migrateOnStartup || seedDemoData)
+{
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.MigrateAsync();
-    await DbSeeder.SeedAsync(db);
+
+    if (migrateOnStartup) await db.Database.MigrateAsync();
+    if (seedDemoData) await DbSeeder.SeedAsync(db);
 }
 
 app.UseHttpsRedirection();
