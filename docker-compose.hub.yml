@@ -1,3 +1,4 @@
+
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -17,7 +18,7 @@ services:
       start_period: 20s
 
   api:
-    image: haidygabal/appointment-booking-api:latest
+    image: haidygabal/appointment-booking-api:0.1.0
     container_name: booking-api
     depends_on:
       sqlserver:
