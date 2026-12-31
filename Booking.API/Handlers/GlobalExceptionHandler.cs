@@ -20,12 +20,17 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
             _ => (0, string.Empty)
         };
 
-        // Unknown errors: log them and let ASP.NET return a standard 500
+        // Unknown errors: log them WITH the exception, and let ASP.NET return a standard 500
         if (status == 0)
         {
-            logger.LogError(exception, "Unhandled exception");
+            logger.LogError(exception, "Unhandled exception on {Method} {Path}",
+                context.Request.Method, context.Request.Path);
             return false;
         }
+
+        // Expected business errors: a warning with the details, no stack trace
+        logger.LogWarning("Request rejected: {ExceptionType} - {Message} ({StatusCode})",
+            exception.GetType().Name, exception.Message, status);
 
         context.Response.StatusCode = status;
         await context.Response.WriteAsJsonAsync(new ProblemDetails

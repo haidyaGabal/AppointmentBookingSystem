@@ -3,10 +3,11 @@ using Booking.Application.Interfaces;
 using Booking.Domain.Entities;
 using Booking.Domain.Enums;
 using Booking.Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Booking.Application.Services;
 
-public class AppointmentService(IUnitOfWork uow, IDateTimeProvider clock) : IAppointmentService
+public class AppointmentService(IUnitOfWork uow,IDateTimeProvider clock,ILogger<AppointmentService>? logger = null) : IAppointmentService
 {
     // ---------- Book ----------
 
@@ -42,6 +43,9 @@ public class AppointmentService(IUnitOfWork uow, IDateTimeProvider clock) : IApp
 
         await uow.Appointments.AddAsync(appointment, ct);
         await uow.SaveChangesAsync(ct);
+        logger?.LogInformation(
+            "Appointment {AppointmentId} booked for provider {ProviderId} from {StartAt:o} to {EndAt:o}",
+            appointment.Id, request.ProviderId, request.StartAt, request.EndAt);
 
         return appointment.Id;
     }
@@ -58,6 +62,7 @@ public class AppointmentService(IUnitOfWork uow, IDateTimeProvider clock) : IApp
 
         ChangeStatus(appointment, AppointmentStatus.Confirmed, changedByUserId, "Confirmed");
         await uow.SaveChangesAsync(ct);
+        logger?.LogInformation("Appointment {AppointmentId} confirmed by {UserId}", appointmentId, changedByUserId);
     }
 
     // ---------- Reschedule ----------
@@ -96,6 +101,9 @@ public class AppointmentService(IUnitOfWork uow, IDateTimeProvider clock) : IApp
         });
 
         await uow.SaveChangesAsync(ct);
+        logger?.LogInformation(
+            "Appointment {AppointmentId} rescheduled from {OldStart:o} to {NewStart:o}",
+            appointment.Id, oldStart, request.NewStartAt);
     }
 
     // ---------- Cancel ----------
@@ -110,6 +118,9 @@ public class AppointmentService(IUnitOfWork uow, IDateTimeProvider clock) : IApp
 
         ChangeStatus(appointment, AppointmentStatus.Cancelled, changedByUserId, reason ?? "Cancelled");
         await uow.SaveChangesAsync(ct);
+        logger?.LogInformation(
+            "Appointment {AppointmentId} cancelled by {UserId}. Reason: {Reason}",
+            appointmentId, changedByUserId, reason ?? "none");
     }
 
     // ---------- Private helpers ----------

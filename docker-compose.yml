@@ -16,6 +16,17 @@ services:
       retries: 10
       start_period: 20s
 
+  seq:
+    image: datalust/seq:latest
+    container_name: booking-seq
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_NOAUTHENTICATION: "true"
+    ports:
+      - "5341:80"
+    volumes:
+      - seqdata:/data
+
   api:
     build:
       context: .
@@ -24,13 +35,17 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      seq:
+        condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=AppointmentBookingDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
       Database__MigrateOnStartup: "true"
       Database__SeedDemoData: "true"
+      Seq__ServerUrl: "http://seq:80"
     ports:
       - "8080:8080"
 
 volumes:
   sqldata:
+  seqdata:
