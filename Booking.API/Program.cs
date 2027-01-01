@@ -35,9 +35,11 @@ try
     builder.Services.AddOpenApi();
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-
-    builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("DefaultConnection")!);
+    builder.Services.AddInfrastructure(
+        builder.Configuration.GetConnectionString("DefaultConnection")!,
+        builder.Configuration.GetConnectionString("Redis"));
     builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+    builder.Services.AddScoped<IProviderService, ProviderService>();
     builder.Services.AddHostedService<Booking.API.Workers.CompleteExpiredAppointmentsWorker>();
 
     var app = builder.Build();
