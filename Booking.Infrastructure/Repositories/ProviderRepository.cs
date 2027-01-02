@@ -11,4 +11,8 @@ public class ProviderRepository(AppDbContext db) : IProviderRepository
         db.ServiceProviders
             .Include(p => p.WorkingSchedules)
             .FirstOrDefaultAsync(p => p.Id == providerId, ct);
+
+    public Task<Booking.Domain.Entities.ServiceProvider?> GetForUpdateAsync(
+        Guid providerId, CancellationToken ct = default) =>
+        db.ServiceProviders.FirstOrDefaultAsync(p => p.Id == providerId, ct);
 }
